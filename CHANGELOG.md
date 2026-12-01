@@ -18,6 +18,9 @@
   KiroTux Impasto v26.12.01 install, the premium app's bar switches and screen order did nothing until the next login
   (Erik: "when i press keep - it actually sets it back"). Reproduced by starting the shell with no
   `~/.local/state/quickshell`: unpatched, hiding the bar on two screens left all bands at 48 px; patched, 0/0/48 at once.
+  **Built as 26.12-02** and installed on riker's KiroTux Impasto install with kirotux-hyprland-premium 26.12-04 (`pacman -Qkk`
+  0 altered): in a first start without the state folder, bars off on screens 1 + 2 gave 0/0/48 at once, and Displays
+  Apply + Keep kept the desk order, also after another page's reload.
 ### Technical Details
 - `SettingsService.qml`: `rewatch` Timer (500 ms) restarted from `onLoadFailed` (FileNotFound) toggles `watchChanges`
   off and on once the first write has created the file.
