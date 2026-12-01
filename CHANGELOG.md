@@ -11,6 +11,8 @@
 - Tested on riker (KiroTux Hyprland Impasto, 3 screens) with the patched tree run as `qs -p ~/impasto-test`: the
   unpatched shell ignores the key (all bars, 48 px bands); patched: bar on screen 3 only (bands 0/0/48), on 1 + 3,
   on all three, each by screenshot; with focus on a screen without a bar, `notify-send` showed on screen 3.
+- **Built as 26.12-01** and installed on riker with kirotux-hyprland-premium 26.12-02 (`pacman -Qkk` 0 altered):
+  the app's real switches give the same results on the installed shell.
 
 ### Technical Details
 - `SettingsService.qml`: Store `property var barHiddenScreens: []` + alias; `barShownOn(name)` tolerates a missing or
