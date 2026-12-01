@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.12.01
+
+### What Changed
+- **Bar on or off per screen** (Kiro patch 11; Erik: "all kirotux isos have the possibility to either show the bar or
+  not on any screen"). A screen whose bar is switched off has no bar and no reserved band (windows reach the top). The
+  island (notifications, media, panels) never moves to such a screen: it stays on the first screen that still has a
+  bar (Erik's choice A). The setting is a list in impasto's settings file, written by the KiroTux premium app's
+  Displays page, and applies at once without a restart.
+- Tested on riker (KiroTux Hyprland Impasto, 3 screens) with the patched tree run as `qs -p ~/impasto-test`: the
+  unpatched shell ignores the key (all bars, 48 px bands); patched: bar on screen 3 only (bands 0/0/48), on 1 + 3,
+  on all three, each by screenshot; with focus on a screen without a bar, `notify-send` showed on screen 3.
+
+### Technical Details
+- `SettingsService.qml`: Store `property var barHiddenScreens: []` + alias; `barShownOn(name)` tolerates a missing or
+  non-list value (hides nothing).
+- `shell.qml`: `barScreenName` replaces `liveScreenName` only in the bars' `live` binding; `claimIsland()` returns early
+  for a hidden screen, so a hover on the (transparent) hidden surface can't pull the island there. With every bar off
+  (only by hand) it falls back to `liveScreenName`.
+- `Bar.qml` `painted`, `BarReserve.qml` `exclusiveZone`, `ScreenCorners.qml` `topCovered` check `barShownOn()`.
+- `CLAUDE.md`: patch 11 with its anchors.
+
+### Files Modified
+- `etc/xdg/quickshell/impasto/services/SettingsService.qml`, `shell.qml`, `bar/Bar.qml`, `bar/BarReserve.qml`,
+  `ScreenCorners.qml`
+- `CLAUDE.md`, `CHANGELOG.md`
+
 ## 2026.11.19
 
 ### What Changed

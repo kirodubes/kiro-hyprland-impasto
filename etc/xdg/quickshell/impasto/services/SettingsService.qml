@@ -33,6 +33,8 @@ Singleton {
     readonly property alias barSideMargin: config.barSideMargin
     readonly property alias barStyle: config.barStyle
     readonly property alias barEverywhere: config.barEverywhere
+    // Kiro patch 11: the screens (output names) whose bar is switched off.
+    readonly property alias barHiddenScreens: config.barHiddenScreens
     readonly property alias barHidden: config.barHidden
     readonly property alias barAutohide: config.barAutohide
     readonly property alias screenCorners: config.screenCorners
@@ -354,6 +356,18 @@ Singleton {
     // the first bundled profile.
     property bool fresh: false
 
+    // Kiro patch 11: whether this screen keeps its bar (a list written by the
+    // Kirotux premium app; an unknown or broken value hides nothing).
+    function barShownOn(name: string): bool {
+        const hidden = root.barHiddenScreens
+        if (!hidden || typeof hidden.length !== "number")
+            return true
+        for (let i = 0; i < hidden.length; i++)
+            if (hidden[i] === name)
+                return false
+        return true
+    }
+
     function set(key: string, value: var): void {
         if (config[key] === undefined) {
             console.warn("Unknown setting:", key)
@@ -557,6 +571,10 @@ Singleton {
         // A bar on every screen, or only on the one being worked on. The
         // surface is on every screen either way: this is whether it paints.
         property bool barEverywhere: true
+
+        // Kiro patch 11: screens with no bar at all; the island never goes
+        // there (`barScreenName` in shell.qml).
+        property var barHiddenScreens: []
 
         // Zen: the bar off the screen and its band given to the windows; the
         // island still comes down for what it has to show.
