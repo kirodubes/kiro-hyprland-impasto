@@ -14,7 +14,13 @@
 - **Built as 26.12-01** and installed on riker with kirotux-hyprland-premium 26.12-02 (`pacman -Qkk` 0 altered):
   the app's real switches give the same results on the installed shell.
 
+- **Fresh installs: the shell now sees outside changes in its first session** (Kiro patch 12). On riker's fresh
+  KiroTux Impasto v26.12.01 install, the premium app's bar switches and screen order did nothing until the next login
+  (Erik: "when i press keep - it actually sets it back"). Reproduced by starting the shell with no
+  `~/.local/state/quickshell`: unpatched, hiding the bar on two screens left all bands at 48 px; patched, 0/0/48 at once.
 ### Technical Details
+- `SettingsService.qml`: `rewatch` Timer (500 ms) restarted from `onLoadFailed` (FileNotFound) toggles `watchChanges`
+  off and on once the first write has created the file.
 - `SettingsService.qml`: Store `property var barHiddenScreens: []` + alias; `barShownOn(name)` tolerates a missing or
   non-list value (hides nothing).
 - `shell.qml`: `barScreenName` replaces `liveScreenName` only in the bars' `live` binding; `claimIsland()` returns early

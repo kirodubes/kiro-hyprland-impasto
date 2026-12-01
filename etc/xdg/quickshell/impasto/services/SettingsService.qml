@@ -536,12 +536,25 @@ Singleton {
                 config.keyboard = root.machineLayout()
                 root.arrived = true
                 writeAdapter()
+                root.file.rewatch.restart()
             }
         }
 
         readonly property Timer saver: Timer {
             interval: 0
             onTriggered: root.file.writeAdapter()
+        }
+
+        // Kiro patch 12: the watch was set up while the file did not exist
+        // yet, so it never fires for this session and outside changes (the
+        // KiroTux premium app) are only seen at the next login. Arm it again
+        // once the first write has created the file.
+        readonly property Timer rewatch: Timer {
+            interval: 500
+            onTriggered: {
+                root.file.watchChanges = false
+                root.file.watchChanges = true
+            }
         }
 
         Store {
