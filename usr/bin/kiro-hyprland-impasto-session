@@ -10,6 +10,12 @@
 #   kiro-hyprland-impasto.desktop. Launches Hyprland pointed at this edition's
 #   own config folder (~/.config/kiro-hyprland-impasto/hyprland.lua) via the
 #   --config flag, so it never reads ~/.config/hypr/.
+#   Layered defaults: before the launch, a
+#   hyprland.lua that is still exactly as Kiro shipped it is swapped for a short
+#   loader that reads Kiro's defaults from the package's read-only copy in
+#   /usr/share/kiro/kiro-hyprland-impasto/, so package updates reach this user.
+#   The old file is kept in .kiro-before-layered-<date>/. A config the user has
+#   edited is left alone, with a note (LAYERED-DEFAULTS.txt) saying why.
 # Why:
 #   kiro-hyprland-impasto and the other Kiro Hyprland editions all target
 #   Hyprland but ship different configs. Sharing ~/.config/hypr/ means switching
@@ -24,6 +30,114 @@
 #   so a crashed or hung compositor can be recovered; Hyprland 0.56 warns when
 #   it is launched without it. `-e -D Hyprland` keeps XDG_CURRENT_DESKTOP=Hyprland
 #   so the portals still pick the Hyprland backend.
+#   The swap runs here, as the user, at every login (not in a pacman hook), so
+#   it reaches every user on the machine. It can never stop the session: any
+#   failure leaves the config as it was and the launch below still runs.
+#   A user without the config folder (made before the edition was installed) gets it from skel first.
+#   Once layered, unedited copies of scripts/ and bg/ are brought up to date too.
+#   Then migrate-profile.py brings changed Kiro defaults in impasto's profile
+#   (keys, idle times) to users who never changed them (profile-migrations.json).
 #####################################################################
+
+config_dir="$HOME/.config/kiro-hyprland-impasto"
+share=/usr/share/kiro-hyprland-impasto
+golden=/usr/share/kiro/kiro-hyprland-impasto/kiro-hyprland-impasto
+
+shipped() {
+	sum=$(sha256sum "$1" 2>/dev/null) || return 1
+	grep -qx "${sum%% *}" "$share/shipped-hashes.txt"
+}
+
+# A user made before the edition was installed has no config folder, and Hyprland refuses a --config path that
+# does not exist: the login fell back to the greeter. Create it from skel (its hyprland.lua is the loader), and on
+# that first login also impasto's profile folder and the edition's wallpapers when missing. Only then, so files the
+# user deletes later stay deleted.
+first_login() {
+	[ -e "$config_dir" ] || [ -L "$config_dir" ] && return 0
+	set -- .config/kiro-hyprland-impasto .local/share/impasto
+	for wallpaper in /etc/skel/.local/share/wallpapers/*; do
+		[ -f "$wallpaper" ] && set -- "$@" ".local/share/wallpapers/${wallpaper##*/}"
+	done
+	# kiro-seed-config (kiro-system-files) copies each path only when nothing is there; guarded, no dependency.
+	[ -x /usr/local/bin/kiro-seed-config ] && /usr/local/bin/kiro-seed-config "$@"
+}
+
+first_login || true
+
+layer_defaults() {
+	[ -f "$config_dir/hyprland.lua" ] && [ -f "$share/loader.lua" ] && [ -f "$share/shipped-hashes.txt" ] \
+		&& [ -f "$golden/hyprland.lua" ] || return 0
+	# Already layered: only an older, unedited loader is brought up to date (loader fixes reach users too).
+	if [ "$(head -n 1 "$config_dir/hyprland.lua")" = "-- kiro-layered-loader" ]; then
+		new=$(sha256sum < "$share/loader.lua") && old=$(sha256sum < "$config_dir/hyprland.lua") || return 0
+		[ "$new" = "$old" ] || [ -L "$config_dir/hyprland.lua" ] || ! shipped "$config_dir/hyprland.lua" \
+			|| { cp "$share/loader.lua" "$config_dir/hyprland.lua.new" \
+				&& mv -f "$config_dir/hyprland.lua.new" "$config_dir/hyprland.lua"; }
+		return 0
+	fi
+
+	# A link means the user manages the file (a dotfiles setup): never replace it.
+	edited=""
+	if [ -L "$config_dir/hyprland.lua" ]; then
+		edited="hyprland.lua (a link)"
+	elif ! shipped "$config_dir/hyprland.lua"; then
+		edited="hyprland.lua"
+	fi
+	for file in "$config_dir"/modules/*; do
+		[ -e "$file" ] || continue
+		shipped "$file" || edited="$edited modules/${file##*/}"
+	done
+
+	if [ -n "$edited" ]; then
+		[ -e "$config_dir/LAYERED-DEFAULTS.txt" ] && return 0
+		cat > "$config_dir/LAYERED-DEFAULTS.txt" <<-EOF
+		Kiro can load its Hyprland defaults straight from the package, so that
+		updates reach you without copying files. This folder was left as it is,
+		because these files differ from what Kiro shipped (or are links):
+
+		  $edited
+
+		To switch: put your changes in custom/<module>.lua (for example
+		custom/keybinds.lua; to change a key, hl.unbind it first), then copy
+		/usr/share/kiro-hyprland-impasto/loader.lua over hyprland.lua
+		here and log in again. After the switch, modules/ here is no longer read.
+		EOF
+		return 0
+	fi
+
+	backup="$config_dir/.kiro-before-layered-$(date +%Y%m%d-%H%M%S)"
+	mkdir -p "$backup" && cp -p "$config_dir/hyprland.lua" "$backup/" \
+		&& cp "$share/loader.lua" "$config_dir/hyprland.lua.new" \
+		&& mv -f "$config_dir/hyprland.lua.new" "$config_dir/hyprland.lua"
+}
+
+layer_defaults || true
+
+# Once layered, the user's scripts/ and bg/ are still copies (autostart.lua and Kiro's profile use them by path).
+# An unedited older copy (its hash is in the list) is replaced by the package's; a missing script is put back,
+# since autostart runs it; a missing wallpaper is not, so one the user deleted stays deleted. Edited files and
+# links are never touched.
+refresh_files() {
+	[ "$(head -n 1 "$config_dir/hyprland.lua" 2>/dev/null)" = "-- kiro-layered-loader" ] || return 0
+	for new in "$golden"/scripts/*.sh "$golden"/bg/*; do
+		[ -f "$new" ] || continue
+		rel=${new#"$golden"/}
+		old="$config_dir/$rel"
+		[ -L "$old" ] && continue
+		if [ -e "$old" ]; then
+			cmp -s "$new" "$old" && continue
+			shipped "$old" || continue
+		else
+			case $rel in bg/*) continue ;; esac
+		fi
+		mkdir -p "${old%/*}" && cp -p "$new" "$old.new" && mv -f "$old.new" "$old" || rm -f "$old.new"
+	done
+}
+
+refresh_files || true
+
+# impasto saves every setting, so a changed Kiro default in its profile only reaches users through a
+# migration: a value that still equals the old default is updated, once per user, before the shell starts.
+[ -f "$share/migrate-profile.py" ] && python3 -I "$share/migrate-profile.py" || true
 
 exec uwsm start -e -D Hyprland -- start-hyprland -- --config "$HOME/.config/kiro-hyprland-impasto/hyprland.lua" "$@"

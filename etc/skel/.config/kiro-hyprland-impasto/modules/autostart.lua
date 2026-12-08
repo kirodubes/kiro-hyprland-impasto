@@ -26,7 +26,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("xdg-user-dirs-update")
     hl.exec_cmd("~/.config/kiro-hyprland-impasto/scripts/import-gsettings.sh")
     hl.exec_cmd("~/.config/kiro-hyprland-impasto/scripts/alacritty-colours.sh")
-    hl.exec_cmd("variety")
+    -- Variety starts from ~/.config/autostart (uwsm runs that folder). Never start it here too: a second start
+    -- while it runs opens its Preferences window at every login.
     -- Live ISO only: start the installer. kiro_final strips this line on install.
     hl.exec_cmd("sh -c '[ -d /run/archiso/bootmnt ] && calamares_polkit -d -style kvantum'")
 end)

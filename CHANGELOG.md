@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.12.08
+
+### What Changed
+- **Layered defaults:** an unedited `hyprland.lua` becomes a short loader that reads Kiro's config from the package, so later package updates reach existing users. An edited config is kept as it is, with a note.
+- **Config folder created at login** when it is missing (a desktop installed after the user was made never got it from skel), through kiro-seed-config from kiro-system-files.
+- Changed Kiro defaults in impasto's profile reach existing users (profile migrations).
+- **No Variety settings window at login**: Variety starts once, from the autostart folder.
+
+### Technical Details
+- Promoted from the testing twin kiro-hyprland-impasto-nemesis (b6f9fb1): its tested files copied in, not merged, so the twin's docs and package name stay there.
+- `/usr/share/kiro-hyprland-impasto-nemesis` renamed to `/usr/share/kiro-hyprland-impasto` (folder, session wrapper, `migrate-profile.py`).
+- Recipe (KIRO-PKG-BUILD-APPS): the golden-copy, hash-list and migration install lines.
+- Tested on the twin on picard and riker (logins as new and existing users, break test, ATT install test 2026-12-08).
+
+### Files Modified
+- `etc/skel/.config/kiro-hyprland-impasto/modules/autostart.lua`
+- `usr/bin/kiro-hyprland-impasto-session`
+- `usr/share/kiro-hyprland-impasto/loader.lua`
+- `usr/share/kiro-hyprland-impasto/migrate-profile.py`
+- `usr/share/kiro-hyprland-impasto/profile-migrations.json`
+
 ## 2026.12.02
 
 ### What Changed
