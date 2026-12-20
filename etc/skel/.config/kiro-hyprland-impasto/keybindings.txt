@@ -191,4 +191,5 @@
   ctrl + alt + R          Lock the screen
   super + Escape          Click a window to kill it
   super + ctrl + S        Show the Kiro keybindings
+  super + ctrl + shift + g  gaming-tweak-tool (Steam, GameMode, game tweaks)
   super + shift + R       Reload Hyprland
