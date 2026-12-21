@@ -642,7 +642,7 @@ bind("ALT + F",         run("variety --favorite"), { description = "Wallpaper ·
 bind("ALT + SHIFT + F", run("variety --favorite"), { description = "Wallpaper · Favourite, from ALT + SHIFT + F" })
 bind("ALT + Up",        run("variety --pause"),    { description = "Wallpaper · Pause" })
 bind("ALT + Down",      run("variety --resume"),   { description = "Wallpaper · Resume" })
-bind("ALT + W",         run("variety --selector"), { description = "Wallpaper · Selector" })
+bind(mainMod .. " + CTRL + Space", run("variety --selector"), { description = "Wallpaper · Selector" })
 
 -- · screenshots (kiro-screenshot, from kiro-wayland-dotfiles): a PNG in ~/Pictures/Screenshots,
 -- · the clipboard and a notification. impasto's capture surface is on SHIFT + Print.

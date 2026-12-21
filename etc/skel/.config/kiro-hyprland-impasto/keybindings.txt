@@ -167,7 +167,7 @@
   alt + shift + F         Favourite
   alt + Up                Pause
   alt + Down              Resume
-  alt + W                 Selector
+  super + ctrl + Space    Selector
 
 ── 7. Screenshots & Recording ─────────────────────────────────────────────────
   super + alt + S         Open the capture surface
