@@ -599,6 +599,7 @@ bind(mainMod .. " + SHIFT + Q",  hl.dsp.window.close(), { description = "Windows
 bind(mainMod .. " + Escape",     run("hyprctl kill"),   { description = "Session · Click a window to kill it" })
 bind(mainMod .. " + CTRL + S",   run(keybindings),      { description = "Session · Show the Kiro keybindings" })
 bind(mainMod .. " + CTRL + SHIFT + G", run("gaming-tweak-tool"), { description = "Session · Gaming Tweak Tool" })
+bind(mainMod .. " + CTRL + SHIFT + V", run("virtual-machine-tweak-tool"), { description = "Session · Virtual Machine Tweak Tool" })
 bind(mainMod .. " + SHIFT + R",  run("hyprctl reload"), { description = "Session · Reload Hyprland" })
 
 -- · windows: groups, master, vim-style focus and resize, scratchpad
