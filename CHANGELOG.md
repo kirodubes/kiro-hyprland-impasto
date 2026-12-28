@@ -2,6 +2,15 @@
 
 ## 2026.12.28
 
+### No more error on screen during an update
+
+- **What Changed:** updating this package while logged in could show an error of the shell ("Failed to load configuration"). The shell now leaves its
+  own files alone while it runs; the new version starts at the next login, or with Super + Ctrl + R.
+- **Technical Details:** Quickshell reloads when its files change, and pacman replaces them one by one, so it reloaded halfway. The start command
+  and the restart key set `QS_DISABLE_FILE_WATCHER=1`. Changes in settings and colours are still seen. On a test box three updates gave three
+  errors without it and none with it.
+- **Files Modified:** `modules/autostart.lua`, `modules/keybinds.lua`
+
 ### The shortcut overview shows new keys
 
 - **What Changed:** Super + Ctrl + S now lists keys that came with an update. The keys themselves already worked, but the overview kept showing

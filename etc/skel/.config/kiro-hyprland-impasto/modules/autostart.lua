@@ -12,7 +12,9 @@
 -- Quickshell owns org.freedesktop.Notifications, so no separate notification
 -- daemon runs: only one process can hold that bus name.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -p /etc/xdg/quickshell/impasto -d")  -- · bar and notifications (Kiro: the shell ships in /etc/xdg)
+    -- Kiro: no reload when the shell's own files change: an update replaces them one by one, and the shell
+    -- reloaded halfway with an error on screen. The new version starts at the next login (or SUPER + CTRL + R).
+    hl.exec_cmd("env QS_DISABLE_FILE_WATCHER=1 qs -p /etc/xdg/quickshell/impasto -d")  -- · bar and notifications (Kiro: the shell ships in /etc/xdg)
     hl.exec_cmd("awww-daemon")  -- · wallpaper
 end)
 
