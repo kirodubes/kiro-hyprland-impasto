@@ -18,8 +18,8 @@ if entry then
     package.path = defaults .. "/?.lua;" .. package.path
     dofile(defaults .. "/hyprland.lua")
 else
-    -- The package's copy is gone (files deleted by hand, a broken disk): load the modules kept
-    -- in this folder, in impasto's order, so the session still has its keys, and say so.
+    -- The package's copy is gone: load the modules kept in this folder, in impasto's order, so the
+    -- session still has its keys.
     for _, name in ipairs({ "monitors", "autostart", "env", "look", "animations", "input", "keybinds", "windowrules" }) do
         for _, mod in ipairs({ "modules." .. name, "custom." .. name }) do
             if package.searchpath(mod, package.path) then
@@ -28,10 +28,28 @@ else
             end
         end
     end
-    local text = "Kiro: " .. defaults .. " is missing, so this folder's own modules/ were loaded."
-        .. " Reinstall kiro-hyprland-impasto to fix it."
-    print(text)
-    pcall(hl.notification.create, { text = text, timeout = 20000 })
+    -- During an update pacman removes the old files before it writes the new ones, and Hyprland reads
+    -- its config again in between. So look again every second: there twice in a row means the update is
+    -- through, then read the real config. Still gone after 15 seconds (files deleted by hand, a broken
+    -- disk): say so.
+    local looked, seen, done = 0, 0, false
+    pcall(hl.timer, function()
+        if done then return end
+        looked = looked + 1
+        local back = io.open(defaults .. "/hyprland.lua")
+        if back then back:close() end
+        seen = back and seen + 1 or 0
+        if seen >= 2 then
+            done = true
+            hl.exec_cmd("hyprctl reload")
+        elseif looked >= 15 and not back then
+            done = true
+            local text = "Kiro: " .. defaults .. " is missing, so this folder's own modules/ were loaded."
+                .. " Reinstall kiro-hyprland-impasto to fix it."
+            print(text)
+            pcall(hl.notification.create, { text = text, timeout = 20000 })
+        end
+    end, { timeout = 1000, type = "repeat" })
 end
 
 -- Kiro: KiroTux Hyprland Premium writes the look you change there to appearance.lua in

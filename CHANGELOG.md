@@ -2,6 +2,17 @@
 
 ## 2027.01.02
 
+### No false warning during an update
+
+- **What Changed:** updating this package while logged in could show "Kiro: ... is missing ... Reinstall kiro-hyprland-impasto to fix it", and the
+  session then ran on the older key files until the next login. Now there is no message, and two seconds after the update the new configuration is in
+  use. When the files are really gone, the message still comes, after 15 seconds.
+- **Technical Details:** pacman removes the old files before it writes the new ones, and Hyprland reads its config again in between. `loader.lua` now
+  looks again every second with `hl.timer` and asks for a reload when the file was there twice in a row. In a test VM: four messages in one update
+  before, none after. The session wrapper brings an unedited older loader up to date at the next login, so the first update with this version can still
+  show it once.
+- **Files Modified:** `usr/share/kiro-hyprland-impasto/loader.lua`, `CHANGELOG.md`
+
 ### The shell can show other application icons
 
 - **What Changed:** the dock, the launcher, the workspaces and the notifications can take their application icons from a list, and change them
