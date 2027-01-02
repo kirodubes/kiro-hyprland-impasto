@@ -11,6 +11,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 import "../services"
 
@@ -175,7 +176,31 @@ QtObject {
         "org.xfce.thunar": "impasto-files"
     })
 
+    // Kiro patch 13: pictures chosen outside the shell (the Kirotux premium
+    // app) come first; without that file nothing changes. Read again when the
+    // file changes, so the icons follow without a restart.
+    property var appIconFiles: ({})
+
+    readonly property FileView appIconList: FileView {
+        path: SettingsService.appIconFile
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoadFailed: root.appIconFiles = ({})
+        onLoaded: {
+            try {
+                root.appIconFiles = JSON.parse(text()) ?? ({})
+            } catch (error) {
+                console.warn("Cannot parse the application icons:", error)
+                root.appIconFiles = ({})
+            }
+        }
+    }
+
     function appIcon(name: string): string {
+        const chosen = SettingsService.appIconFile !== "" ? root.appIconFiles[name] : undefined
+        if (typeof chosen === "string" && chosen.startsWith("file:///"))
+            return chosen
         return Quickshell.iconPath(root.appIconAliases[name] ?? name, true)
     }
 

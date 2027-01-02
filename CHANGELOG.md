@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027.01.02
+
+### The shell can show other application icons
+
+- **What Changed:** the dock, the launcher, the workspaces and the notifications can take their application icons from a list, and change them
+  at once, without a new login. Without such a list everything looks as before. KiroTux Hyprland Premium uses it for its coloured icons.
+- **Technical Details:** the shell fixes its icon theme in `shell.qml`, and that line wins over `QS_ICON_THEME`. All application icons go through
+  `Theme.appIcon()`, which now first looks in the JSON file named by the setting `appIconFile` (icon name to `file://` picture). A machine setting:
+  a profile switch keeps it.
+- **Files Modified:** `services/SettingsService.qml`, `theme/Theme.qml`, `CLAUDE.md`
+
 ## 2026.12.28
 
 ### No more error on screen during an update

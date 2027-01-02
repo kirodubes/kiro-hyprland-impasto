@@ -35,6 +35,9 @@ Singleton {
     readonly property alias barEverywhere: config.barEverywhere
     // Kiro patch 11: the screens (output names) whose bar is switched off.
     readonly property alias barHiddenScreens: config.barHiddenScreens
+    // Kiro patch 13: a JSON file naming the picture of each application, used
+    // before the icon theme (`Theme.appIcon`); "" for the theme alone.
+    readonly property alias appIconFile: config.appIconFile
     readonly property alias barHidden: config.barHidden
     readonly property alias barAutohide: config.barAutohide
     readonly property alias screenCorners: config.screenCorners
@@ -388,7 +391,7 @@ Singleton {
     readonly property var machineKeys: [
         "displays", "lidPolicy", "workspaceMode", "workspaceNumbers",
         "userName", "userAvatar", "language", "keyboard", "weatherPlace", "githubUser", "markets",
-        "emojiTone",
+        "emojiTone", "appIconFile",
         "doNotDisturb", "nightLight", "nightTemperature", "barHidden", "desktopHidden",
         "gameMode", "powerTileProfile", "brightnessBelowFloor", "themeTargets", "calendarLinks",
         "cameraEnabled", "cameraEffect", "cameraReactions", "wallpaperFavourites",
@@ -588,6 +591,9 @@ Singleton {
         // Kiro patch 11: screens with no bar at all; the island never goes
         // there (`barScreenName` in shell.qml).
         property var barHiddenScreens: []
+
+        // Kiro patch 13: `{"firefox": "file:///…/firefox.svg"}`, by icon name.
+        property string appIconFile: ""
 
         // Zen: the bar off the screen and its band given to the windows; the
         // island still comes down for what it has to show.

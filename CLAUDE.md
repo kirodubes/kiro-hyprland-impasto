@@ -98,6 +98,10 @@ Decisions and scope check are in the internal `Kiro-HQ/Kirotux/KIROTUX-HYPRLAND-
    missing path and never fires that session; outside writes (the premium app: bars, screens, window look) were only
    seen at the next login. Toggling `watchChanges` once the file exists arms it. Reproduce: move the state folder
    aside, start the shell, write a key from outside: unpatched ignores it.
+13. Application icons from outside: `services/SettingsService.qml` `appIconFile` (Store string + `machineKeys`, so a profile
+   switch keeps it) + `theme/Theme.qml` `appIconFiles`/`appIconList`, asked first in `appIcon()`. `shell.qml`'s
+   `pragma IconTheme` beats `QS_ICON_THEME`, so this is the only way in without a shell restart. Written by
+   kirotux-hyprland-premium (coloured icons), which checks for the key in the installed SettingsService.qml. Empty = upstream.
 
 ## Gotchas
 - `hl.exec_cmd` (autostart) runs argv without a shell. Wrap tests and `&&` in `sh -c`. Binds (`hl.dsp.exec_cmd`) do
